@@ -1,6 +1,6 @@
 using System;
 using System.Data;
-using System.Data.SqlClient;
+using System.Data.SQLite;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -8,6 +8,26 @@ namespace LibraryApp
 {
     public class MainForm : Form
     {
+        private const int MinLeftPanelWidth = 320;
+        private const int MaxLeftPanelWidth = 520;
+        private const int MinControlWidth = 220;
+        private const int NarrowControlWidth = 220;
+        private const int MinButtonWidth = 120;
+        private const int ButtonHeight = 32;
+        private const int ButtonGap = 8;
+
+        private sealed class ButtonSpec
+        {
+            public string Text { get; private set; }
+            public EventHandler Click { get; private set; }
+
+            public ButtonSpec(string text, EventHandler click)
+            {
+                Text = text;
+                Click = click;
+            }
+        }
+
         private readonly TabControl tabs = new TabControl();
         private readonly StatusStrip statusStrip = new StatusStrip();
         private readonly ToolStripStatusLabel statusLabel = new ToolStripStatusLabel();
@@ -105,11 +125,11 @@ namespace LibraryApp
             txtBookSearch = AddTextBox(panel, "Поиск по названию");
 
             AddButtons(panel,
-                ("Добавить", (s, e) => AddBook()),
-                ("Изменить", (s, e) => UpdateBook()),
-                ("Удалить", (s, e) => DeleteBook()),
-                ("Обновить", (s, e) => { LoadBooks(); ClearBookFields(); }),
-                ("Поиск", (s, e) => SearchBooks()));
+                Button("Добавить", (s, e) => AddBook()),
+                Button("Изменить", (s, e) => UpdateBook()),
+                Button("Удалить", (s, e) => DeleteBook()),
+                Button("Обновить", (s, e) => { LoadBooks(); ClearBookFields(); }),
+                Button("Поиск", (s, e) => SearchBooks()));
 
             return page;
         }
@@ -126,10 +146,10 @@ namespace LibraryApp
             txtAuthorCountry = AddTextBox(panel, "Страна");
 
             AddButtons(panel,
-                ("Добавить", (s, e) => AddAuthor()),
-                ("Изменить", (s, e) => UpdateAuthor()),
-                ("Удалить", (s, e) => DeleteAuthor()),
-                ("Обновить", (s, e) => { LoadAuthors(); ClearAuthorFields(); }));
+                Button("Добавить", (s, e) => AddAuthor()),
+                Button("Изменить", (s, e) => UpdateAuthor()),
+                Button("Удалить", (s, e) => DeleteAuthor()),
+                Button("Обновить", (s, e) => { LoadAuthors(); ClearAuthorFields(); }));
 
             return page;
         }
@@ -146,10 +166,10 @@ namespace LibraryApp
             txtPublisherCountry = AddTextBox(panel, "Страна");
 
             AddButtons(panel,
-                ("Добавить", (s, e) => AddPublisher()),
-                ("Изменить", (s, e) => UpdatePublisher()),
-                ("Удалить", (s, e) => DeletePublisher()),
-                ("Обновить", (s, e) => { LoadPublishers(); ClearPublisherFields(); }));
+                Button("Добавить", (s, e) => AddPublisher()),
+                Button("Изменить", (s, e) => UpdatePublisher()),
+                Button("Удалить", (s, e) => DeletePublisher()),
+                Button("Обновить", (s, e) => { LoadPublishers(); ClearPublisherFields(); }));
 
             return page;
         }
@@ -165,10 +185,10 @@ namespace LibraryApp
             txtGenreDescription = AddTextBox(panel, "Описание");
 
             AddButtons(panel,
-                ("Добавить", (s, e) => AddGenre()),
-                ("Изменить", (s, e) => UpdateGenre()),
-                ("Удалить", (s, e) => DeleteGenre()),
-                ("Обновить", (s, e) => { LoadGenres(); ClearGenreFields(); }));
+                Button("Добавить", (s, e) => AddGenre()),
+                Button("Изменить", (s, e) => UpdateGenre()),
+                Button("Удалить", (s, e) => DeleteGenre()),
+                Button("Обновить", (s, e) => { LoadGenres(); ClearGenreFields(); }));
 
             return page;
         }
@@ -186,10 +206,10 @@ namespace LibraryApp
             dtReaderRegDate.Value = DateTime.Now;
 
             AddButtons(panel,
-                ("Добавить", (s, e) => AddReader()),
-                ("Изменить", (s, e) => UpdateReader()),
-                ("Удалить", (s, e) => DeleteReader()),
-                ("Обновить", (s, e) => { LoadReaders(); ClearReaderFields(); }));
+                Button("Добавить", (s, e) => AddReader()),
+                Button("Изменить", (s, e) => UpdateReader()),
+                Button("Удалить", (s, e) => DeleteReader()),
+                Button("Обновить", (s, e) => { LoadReaders(); ClearReaderFields(); }));
 
             return page;
         }
@@ -205,9 +225,9 @@ namespace LibraryApp
             cmbLinkAuthor = AddComboBox(panel, "Автор");
 
             AddButtons(panel,
-                ("Добавить связь", (s, e) => AddBookAuthor()),
-                ("Удалить связь", (s, e) => DeleteBookAuthor()),
-                ("Обновить", (s, e) => { LoadBookAuthors(); ClearBookAuthorFields(); }));
+                Button("Добавить связь", (s, e) => AddBookAuthor()),
+                Button("Удалить связь", (s, e) => DeleteBookAuthor()),
+                Button("Обновить", (s, e) => { LoadBookAuthors(); ClearBookAuthorFields(); }));
 
             return page;
         }
@@ -227,10 +247,10 @@ namespace LibraryApp
             dtDueDate.Value = DateTime.Now.AddDays(14);
 
             AddButtons(panel,
-                ("Добавить", (s, e) => AddIssue()),
-                ("Изменить", (s, e) => UpdateIssue()),
-                ("Удалить", (s, e) => DeleteIssue()),
-                ("Обновить", (s, e) => { LoadIssues(); ClearIssueFields(); }));
+                Button("Добавить", (s, e) => AddIssue()),
+                Button("Изменить", (s, e) => UpdateIssue()),
+                Button("Удалить", (s, e) => DeleteIssue()),
+                Button("Обновить", (s, e) => { LoadIssues(); ClearIssueFields(); }));
 
             return page;
         }
@@ -247,15 +267,15 @@ namespace LibraryApp
             dtReturnDate.Value = DateTime.Now;
 
             AddButtons(panel,
-                ("Добавить", (s, e) => AddReturn()),
-                ("Изменить", (s, e) => UpdateReturn()),
-                ("Удалить", (s, e) => DeleteReturn()),
-                ("Обновить", (s, e) => { LoadReturns(); ClearReturnFields(); }));
+                Button("Добавить", (s, e) => AddReturn()),
+                Button("Изменить", (s, e) => UpdateReturn()),
+                Button("Удалить", (s, e) => DeleteReturn()),
+                Button("Обновить", (s, e) => { LoadReturns(); ClearReturnFields(); }));
 
             return page;
         }
 
-        private Panel CreateFormPanel(Control parent, Control grid)
+        private FlowLayoutPanel CreateFormPanel(Control parent, Control grid)
         {
             var container = new SplitContainer
             {
@@ -263,18 +283,34 @@ namespace LibraryApp
                 SplitterDistance = 380,
                 FixedPanel = FixedPanel.Panel1
             };
+            container.Panel1MinSize = MinLeftPanelWidth;
 
             var left = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(12) };
+            var content = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                Margin = new Padding(0),
+                Padding = new Padding(0)
+            };
             var right = new Panel { Dock = DockStyle.Fill, Padding = new Padding(8) };
 
             grid.Dock = DockStyle.Fill;
             right.Controls.Add(grid);
 
+            left.Controls.Add(content);
             container.Panel1.Controls.Add(left);
             container.Panel2.Controls.Add(right);
             parent.Controls.Add(container);
 
-            return left;
+            left.Resize += (s, e) => UpdateLeftPanelLayout(container, left, content);
+            container.Resize += (s, e) => UpdateLeftPanelLayout(container, left, content);
+            UpdateLeftPanelLayout(container, left, content);
+
+            return content;
         }
 
         private DataGridView CreateGrid()
@@ -291,89 +327,161 @@ namespace LibraryApp
             };
         }
 
-        private int NextTop(Panel panel)
+        private void UpdateLeftPanelLayout(SplitContainer container, Panel host, FlowLayoutPanel content)
         {
-            int max = 0;
-            foreach (Control c in panel.Controls)
+            int availableTotalWidth = Math.Max(0, container.ClientSize.Width);
+            int preferredLeftWidth = Math.Max(
+                MinLeftPanelWidth,
+                Math.Min(MaxLeftPanelWidth, availableTotalWidth / 3));
+
+            int maxAllowedLeftWidth = Math.Max(MinLeftPanelWidth, availableTotalWidth - 260);
+            container.SplitterDistance = Math.Min(preferredLeftWidth, maxAllowedLeftWidth);
+
+            int contentWidth = Math.Max(
+                MinControlWidth,
+                host.ClientSize.Width - host.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth);
+
+            content.Width = contentWidth;
+
+            foreach (Control child in content.Controls)
             {
-                if (c is Label l) max = Math.Max(max, l.Top + l.Height + 24);
-                else if (c is TextBox t) max = Math.Max(max, t.Top + t.Height + 10);
-                else if (c is NumericUpDown n) max = Math.Max(max, n.Top + n.Height + 10);
-                else if (c is ComboBox b) max = Math.Max(max, b.Top + b.Height + 10);
-                else if (c is DateTimePicker d) max = Math.Max(max, d.Top + d.Height + 10);
-                else if (c is Button bt) max = Math.Max(max, bt.Top + bt.Height + 10);
+                child.Width = contentWidth;
+
+                var field = child as TableLayoutPanel;
+                if (field != null)
+                {
+                    foreach (Control inner in field.Controls)
+                    {
+                        var label = inner as Label;
+                        if (label != null)
+                        {
+                            label.MaximumSize = new Size(Math.Max(100, contentWidth - 4), 0);
+                            continue;
+                        }
+
+                        if (inner is TextBox || inner is ComboBox)
+                            inner.Width = Math.Max(MinControlWidth, contentWidth - 6);
+                    }
+                }
+
+                var buttonsPanel = child as FlowLayoutPanel;
+                if (buttonsPanel != null)
+                {
+                    int buttonCount = Math.Max(1, buttonsPanel.Controls.Count);
+                    int columns = contentWidth >= 430 ? 3 : (contentWidth >= 280 ? 2 : 1);
+                    columns = Math.Min(columns, buttonCount);
+
+                    int buttonWidth = Math.Max(
+                        MinButtonWidth,
+                        (contentWidth - ((columns - 1) * ButtonGap)) / columns);
+
+                    foreach (Control inner in buttonsPanel.Controls)
+                        inner.Width = buttonWidth;
+                }
             }
-            return max + 4;
         }
 
-        private Label AddLabel(Panel panel, string text, int top)
+        private TableLayoutPanel CreateFieldPanel(string labelText, Control control)
         {
+            var field = new TableLayoutPanel
+            {
+                ColumnCount = 1,
+                RowCount = 2,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Margin = new Padding(0, 0, 0, 12),
+                Padding = new Padding(0)
+            };
+            field.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+
             var label = new Label
             {
-                Text = text,
-                Left = 0,
-                Top = top,
-                Width = 340,
-                Height = 20
+                AutoSize = true,
+                Margin = new Padding(0, 0, 0, 6),
+                Text = labelText
             };
-            panel.Controls.Add(label);
-            return label;
+
+            control.Margin = new Padding(0);
+            field.Controls.Add(label, 0, 0);
+            field.Controls.Add(control, 0, 1);
+
+            return field;
         }
 
-        private TextBox AddTextBox(Panel panel, string label)
+        private TextBox AddTextBox(FlowLayoutPanel panel, string label)
         {
-            int top = NextTop(panel);
-            AddLabel(panel, label, top);
-            var box = new TextBox { Left = 0, Top = top + 22, Width = 340 };
-            panel.Controls.Add(box);
+            var box = new TextBox { Anchor = AnchorStyles.Left | AnchorStyles.Right };
+            panel.Controls.Add(CreateFieldPanel(label, box));
             return box;
         }
 
-        private NumericUpDown AddNumericUpDown(Panel panel, string label, int min, int max)
+        private NumericUpDown AddNumericUpDown(FlowLayoutPanel panel, string label, int min, int max)
         {
-            int top = NextTop(panel);
-            AddLabel(panel, label, top);
-            var nud = new NumericUpDown { Left = 0, Top = top + 22, Width = 160, Minimum = min, Maximum = max };
-            panel.Controls.Add(nud);
+            var nud = new NumericUpDown
+            {
+                Width = NarrowControlWidth,
+                Minimum = min,
+                Maximum = max,
+                Anchor = AnchorStyles.Left
+            };
+            panel.Controls.Add(CreateFieldPanel(label, nud));
             return nud;
         }
 
-        private ComboBox AddComboBox(Panel panel, string label)
+        private ComboBox AddComboBox(FlowLayoutPanel panel, string label)
         {
-            int top = NextTop(panel);
-            AddLabel(panel, label, top);
-            var cb = new ComboBox { Left = 0, Top = top + 22, Width = 340, DropDownStyle = ComboBoxStyle.DropDownList };
-            panel.Controls.Add(cb);
+            var cb = new ComboBox
+            {
+                Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+            panel.Controls.Add(CreateFieldPanel(label, cb));
             return cb;
         }
 
-        private DateTimePicker AddDatePicker(Panel panel, string label)
+        private DateTimePicker AddDatePicker(FlowLayoutPanel panel, string label)
         {
-            int top = NextTop(panel);
-            AddLabel(panel, label, top);
-            var dt = new DateTimePicker { Left = 0, Top = top + 22, Width = 180, Format = DateTimePickerFormat.Short };
-            panel.Controls.Add(dt);
+            var dt = new DateTimePicker
+            {
+                Width = NarrowControlWidth,
+                Format = DateTimePickerFormat.Short,
+                Anchor = AnchorStyles.Left
+            };
+            panel.Controls.Add(CreateFieldPanel(label, dt));
             return dt;
         }
 
-        private void AddButtons(Panel panel, params (string Text, EventHandler Click)[] buttons)
+        private ButtonSpec Button(string text, EventHandler click)
         {
-            int top = NextTop(panel);
-            int left = 0;
+            return new ButtonSpec(text, click);
+        }
+
+        private void AddButtons(FlowLayoutPanel panel, params ButtonSpec[] buttons)
+        {
+            var buttonsPanel = new FlowLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                Margin = new Padding(0, 0, 0, 12),
+                Padding = new Padding(0)
+            };
+
             foreach (var item in buttons)
             {
                 var btn = new Button
                 {
                     Text = item.Text,
-                    Left = left,
-                    Top = top,
-                    Width = 110,
-                    Height = 32
+                    Width = MinButtonWidth,
+                    Height = ButtonHeight,
+                    Margin = new Padding(0, 0, ButtonGap, ButtonGap)
                 };
                 btn.Click += item.Click;
-                panel.Controls.Add(btn);
-                left += 116;
+                buttonsPanel.Controls.Add(btn);
             }
+
+            panel.Controls.Add(buttonsPanel);
         }
 
         private void ReloadAll()
@@ -406,7 +514,7 @@ namespace LibraryApp
             LoadCombo(cmbLinkAuthor, "SELECT Id_Author, FullName FROM Authors ORDER BY FullName");
             LoadCombo(cmbIssueBook, "SELECT Id_Book, Title FROM Books ORDER BY Title");
             LoadCombo(cmbIssueReader, "SELECT Id_Reader, FullName FROM Readers ORDER BY FullName");
-            LoadCombo(cmbReturnIssue, "SELECT I.Id_Issue, CONCAT(B.Title, ' / ', R.FullName, ' / ', CONVERT(varchar(10), I.IssueDate, 23)) AS Info " +
+            LoadCombo(cmbReturnIssue, "SELECT I.Id_Issue, B.Title || ' / ' || R.FullName || ' / ' || IFNULL(I.IssueDate, '') AS Info " +
                                      "FROM Issues I INNER JOIN Books B ON B.Id_Book = I.Id_Book INNER JOIN Readers R ON R.Id_Reader = I.Id_Reader " +
                                      "ORDER BY I.Id_Issue");
         }
@@ -421,10 +529,25 @@ namespace LibraryApp
             combo.SelectedIndex = dt.Rows.Count > 0 ? 0 : -1;
         }
 
-        private void LoadPublishers() => dgvPublishers.DataSource = Db.Query("SELECT Id_Publisher, PublisherName, City, Country FROM Publishers ORDER BY PublisherName");
-        private void LoadGenres() => dgvGenres.DataSource = Db.Query("SELECT Id_Genre, GenreName, Description FROM Genres ORDER BY GenreName");
-        private void LoadAuthors() => dgvAuthors.DataSource = Db.Query("SELECT Id_Author, FullName, BirthDate, Country FROM Authors ORDER BY FullName");
-        private void LoadReaders() => dgvReaders.DataSource = Db.Query("SELECT Id_Reader, FullName, ContactInfo, RegistrationDate FROM Readers ORDER BY FullName");
+        private void LoadPublishers()
+        {
+            dgvPublishers.DataSource = Db.Query("SELECT Id_Publisher, PublisherName, City, Country FROM Publishers ORDER BY PublisherName");
+        }
+
+        private void LoadGenres()
+        {
+            dgvGenres.DataSource = Db.Query("SELECT Id_Genre, GenreName, Description FROM Genres ORDER BY GenreName");
+        }
+
+        private void LoadAuthors()
+        {
+            dgvAuthors.DataSource = Db.Query("SELECT Id_Author, FullName, BirthDate, Country FROM Authors ORDER BY FullName");
+        }
+
+        private void LoadReaders()
+        {
+            dgvReaders.DataSource = Db.Query("SELECT Id_Reader, FullName, ContactInfo, RegistrationDate FROM Readers ORDER BY FullName");
+        }
 
         private void LoadBooks(string filter = null)
         {
@@ -439,7 +562,7 @@ namespace LibraryApp
 
             dgvBooks.DataSource = string.IsNullOrWhiteSpace(filter)
                 ? Db.Query(sql)
-                : Db.Query(sql, new SqlParameter("@filter", "%" + filter + "%"));
+                : Db.Query(sql, new SQLiteParameter("@filter", "%" + filter + "%"));
         }
 
         private void LoadBookAuthors()
@@ -554,11 +677,11 @@ namespace LibraryApp
         {
             Db.Execute(@"INSERT INTO Books (Title, YearPublished, Quantity, Id_Publisher, Id_Genre)
                          VALUES (@Title, @YearPublished, @Quantity, @Id_Publisher, @Id_Genre)",
-                new SqlParameter("@Title", txtBookTitle.Text.Trim()),
-                new SqlParameter("@YearPublished", (int)numBookYear.Value),
-                new SqlParameter("@Quantity", (int)numBookQty.Value),
-                new SqlParameter("@Id_Publisher", cmbBookPublisher.SelectedValue),
-                new SqlParameter("@Id_Genre", cmbBookGenre.SelectedValue));
+                new SQLiteParameter("@Title", txtBookTitle.Text.Trim()),
+                new SQLiteParameter("@YearPublished", (int)numBookYear.Value),
+                new SQLiteParameter("@Quantity", (int)numBookQty.Value),
+                new SQLiteParameter("@Id_Publisher", cmbBookPublisher.SelectedValue),
+                new SQLiteParameter("@Id_Genre", cmbBookGenre.SelectedValue));
             ReloadAll();
             ClearBookFields();
         }
@@ -568,12 +691,12 @@ namespace LibraryApp
             if (!selectedBookId.HasValue) return;
             Db.Execute(@"UPDATE Books SET Title=@Title, YearPublished=@YearPublished, Quantity=@Quantity, Id_Publisher=@Id_Publisher, Id_Genre=@Id_Genre
                          WHERE Id_Book=@Id_Book",
-                new SqlParameter("@Title", txtBookTitle.Text.Trim()),
-                new SqlParameter("@YearPublished", (int)numBookYear.Value),
-                new SqlParameter("@Quantity", (int)numBookQty.Value),
-                new SqlParameter("@Id_Publisher", cmbBookPublisher.SelectedValue),
-                new SqlParameter("@Id_Genre", cmbBookGenre.SelectedValue),
-                new SqlParameter("@Id_Book", selectedBookId.Value));
+                new SQLiteParameter("@Title", txtBookTitle.Text.Trim()),
+                new SQLiteParameter("@YearPublished", (int)numBookYear.Value),
+                new SQLiteParameter("@Quantity", (int)numBookQty.Value),
+                new SQLiteParameter("@Id_Publisher", cmbBookPublisher.SelectedValue),
+                new SQLiteParameter("@Id_Genre", cmbBookGenre.SelectedValue),
+                new SQLiteParameter("@Id_Book", selectedBookId.Value));
             ReloadAll();
             ClearBookFields();
         }
@@ -583,12 +706,15 @@ namespace LibraryApp
             if (!selectedBookId.HasValue) return;
             if (MessageBox.Show("Удалить книгу?", "Подтверждение", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             Db.Execute("DELETE FROM Books WHERE Id_Book=@Id_Book",
-                new SqlParameter("@Id_Book", selectedBookId.Value));
+                new SQLiteParameter("@Id_Book", selectedBookId.Value));
             ReloadAll();
             ClearBookFields();
         }
 
-        private void SearchBooks() => LoadBooks(txtBookSearch.Text.Trim());
+        private void SearchBooks()
+        {
+            LoadBooks(txtBookSearch.Text.Trim());
+        }
 
         private void ClearBookFields()
         {
@@ -603,9 +729,9 @@ namespace LibraryApp
         {
             Db.Execute(@"INSERT INTO Authors (FullName, BirthDate, Country)
                          VALUES (@FullName, @BirthDate, @Country)",
-                new SqlParameter("@FullName", txtAuthorName.Text.Trim()),
-                new SqlParameter("@BirthDate", dtAuthorBirth.Value.Date),
-                new SqlParameter("@Country", txtAuthorCountry.Text.Trim()));
+                new SQLiteParameter("@FullName", txtAuthorName.Text.Trim()),
+                new SQLiteParameter("@BirthDate", dtAuthorBirth.Value.Date),
+                new SQLiteParameter("@Country", txtAuthorCountry.Text.Trim()));
             ReloadAll();
             ClearAuthorFields();
         }
@@ -615,10 +741,10 @@ namespace LibraryApp
             if (!selectedAuthorId.HasValue) return;
             Db.Execute(@"UPDATE Authors SET FullName=@FullName, BirthDate=@BirthDate, Country=@Country
                          WHERE Id_Author=@Id_Author",
-                new SqlParameter("@FullName", txtAuthorName.Text.Trim()),
-                new SqlParameter("@BirthDate", dtAuthorBirth.Value.Date),
-                new SqlParameter("@Country", txtAuthorCountry.Text.Trim()),
-                new SqlParameter("@Id_Author", selectedAuthorId.Value));
+                new SQLiteParameter("@FullName", txtAuthorName.Text.Trim()),
+                new SQLiteParameter("@BirthDate", dtAuthorBirth.Value.Date),
+                new SQLiteParameter("@Country", txtAuthorCountry.Text.Trim()),
+                new SQLiteParameter("@Id_Author", selectedAuthorId.Value));
             ReloadAll();
             ClearAuthorFields();
         }
@@ -628,7 +754,7 @@ namespace LibraryApp
             if (!selectedAuthorId.HasValue) return;
             if (MessageBox.Show("Удалить автора?", "Подтверждение", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             Db.Execute("DELETE FROM Authors WHERE Id_Author=@Id_Author",
-                new SqlParameter("@Id_Author", selectedAuthorId.Value));
+                new SQLiteParameter("@Id_Author", selectedAuthorId.Value));
             ReloadAll();
             ClearAuthorFields();
         }
@@ -646,9 +772,9 @@ namespace LibraryApp
         {
             Db.Execute(@"INSERT INTO Publishers (PublisherName, City, Country)
                          VALUES (@PublisherName, @City, @Country)",
-                new SqlParameter("@PublisherName", txtPublisherName.Text.Trim()),
-                new SqlParameter("@City", txtPublisherCity.Text.Trim()),
-                new SqlParameter("@Country", txtPublisherCountry.Text.Trim()));
+                new SQLiteParameter("@PublisherName", txtPublisherName.Text.Trim()),
+                new SQLiteParameter("@City", txtPublisherCity.Text.Trim()),
+                new SQLiteParameter("@Country", txtPublisherCountry.Text.Trim()));
             ReloadAll();
             ClearPublisherFields();
         }
@@ -658,10 +784,10 @@ namespace LibraryApp
             if (!selectedPublisherId.HasValue) return;
             Db.Execute(@"UPDATE Publishers SET PublisherName=@PublisherName, City=@City, Country=@Country
                          WHERE Id_Publisher=@Id_Publisher",
-                new SqlParameter("@PublisherName", txtPublisherName.Text.Trim()),
-                new SqlParameter("@City", txtPublisherCity.Text.Trim()),
-                new SqlParameter("@Country", txtPublisherCountry.Text.Trim()),
-                new SqlParameter("@Id_Publisher", selectedPublisherId.Value));
+                new SQLiteParameter("@PublisherName", txtPublisherName.Text.Trim()),
+                new SQLiteParameter("@City", txtPublisherCity.Text.Trim()),
+                new SQLiteParameter("@Country", txtPublisherCountry.Text.Trim()),
+                new SQLiteParameter("@Id_Publisher", selectedPublisherId.Value));
             ReloadAll();
             ClearPublisherFields();
         }
@@ -671,7 +797,7 @@ namespace LibraryApp
             if (!selectedPublisherId.HasValue) return;
             if (MessageBox.Show("Удалить издательство?", "Подтверждение", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             Db.Execute("DELETE FROM Publishers WHERE Id_Publisher=@Id_Publisher",
-                new SqlParameter("@Id_Publisher", selectedPublisherId.Value));
+                new SQLiteParameter("@Id_Publisher", selectedPublisherId.Value));
             ReloadAll();
             ClearPublisherFields();
         }
@@ -689,8 +815,8 @@ namespace LibraryApp
         {
             Db.Execute(@"INSERT INTO Genres (GenreName, Description)
                          VALUES (@GenreName, @Description)",
-                new SqlParameter("@GenreName", txtGenreName.Text.Trim()),
-                new SqlParameter("@Description", txtGenreDescription.Text.Trim()));
+                new SQLiteParameter("@GenreName", txtGenreName.Text.Trim()),
+                new SQLiteParameter("@Description", txtGenreDescription.Text.Trim()));
             ReloadAll();
             ClearGenreFields();
         }
@@ -700,9 +826,9 @@ namespace LibraryApp
             if (!selectedGenreId.HasValue) return;
             Db.Execute(@"UPDATE Genres SET GenreName=@GenreName, Description=@Description
                          WHERE Id_Genre=@Id_Genre",
-                new SqlParameter("@GenreName", txtGenreName.Text.Trim()),
-                new SqlParameter("@Description", txtGenreDescription.Text.Trim()),
-                new SqlParameter("@Id_Genre", selectedGenreId.Value));
+                new SQLiteParameter("@GenreName", txtGenreName.Text.Trim()),
+                new SQLiteParameter("@Description", txtGenreDescription.Text.Trim()),
+                new SQLiteParameter("@Id_Genre", selectedGenreId.Value));
             ReloadAll();
             ClearGenreFields();
         }
@@ -712,7 +838,7 @@ namespace LibraryApp
             if (!selectedGenreId.HasValue) return;
             if (MessageBox.Show("Удалить жанр?", "Подтверждение", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             Db.Execute("DELETE FROM Genres WHERE Id_Genre=@Id_Genre",
-                new SqlParameter("@Id_Genre", selectedGenreId.Value));
+                new SQLiteParameter("@Id_Genre", selectedGenreId.Value));
             ReloadAll();
             ClearGenreFields();
         }
@@ -729,9 +855,9 @@ namespace LibraryApp
         {
             Db.Execute(@"INSERT INTO Readers (FullName, ContactInfo, RegistrationDate)
                          VALUES (@FullName, @ContactInfo, @RegistrationDate)",
-                new SqlParameter("@FullName", txtReaderName.Text.Trim()),
-                new SqlParameter("@ContactInfo", txtReaderContact.Text.Trim()),
-                new SqlParameter("@RegistrationDate", dtReaderRegDate.Value.Date));
+                new SQLiteParameter("@FullName", txtReaderName.Text.Trim()),
+                new SQLiteParameter("@ContactInfo", txtReaderContact.Text.Trim()),
+                new SQLiteParameter("@RegistrationDate", dtReaderRegDate.Value.Date));
             ReloadAll();
             ClearReaderFields();
         }
@@ -741,10 +867,10 @@ namespace LibraryApp
             if (!selectedReaderId.HasValue) return;
             Db.Execute(@"UPDATE Readers SET FullName=@FullName, ContactInfo=@ContactInfo, RegistrationDate=@RegistrationDate
                          WHERE Id_Reader=@Id_Reader",
-                new SqlParameter("@FullName", txtReaderName.Text.Trim()),
-                new SqlParameter("@ContactInfo", txtReaderContact.Text.Trim()),
-                new SqlParameter("@RegistrationDate", dtReaderRegDate.Value.Date),
-                new SqlParameter("@Id_Reader", selectedReaderId.Value));
+                new SQLiteParameter("@FullName", txtReaderName.Text.Trim()),
+                new SQLiteParameter("@ContactInfo", txtReaderContact.Text.Trim()),
+                new SQLiteParameter("@RegistrationDate", dtReaderRegDate.Value.Date),
+                new SQLiteParameter("@Id_Reader", selectedReaderId.Value));
             ReloadAll();
             ClearReaderFields();
         }
@@ -754,7 +880,7 @@ namespace LibraryApp
             if (!selectedReaderId.HasValue) return;
             if (MessageBox.Show("Удалить читателя?", "Подтверждение", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             Db.Execute("DELETE FROM Readers WHERE Id_Reader=@Id_Reader",
-                new SqlParameter("@Id_Reader", selectedReaderId.Value));
+                new SQLiteParameter("@Id_Reader", selectedReaderId.Value));
             ReloadAll();
             ClearReaderFields();
         }
@@ -773,8 +899,8 @@ namespace LibraryApp
             if (cmbLinkBook.SelectedValue == null || cmbLinkAuthor.SelectedValue == null) return;
             Db.Execute(@"INSERT INTO BookAuthors (Id_Book, Id_Author)
                          VALUES (@Id_Book, @Id_Author)",
-                new SqlParameter("@Id_Book", cmbLinkBook.SelectedValue),
-                new SqlParameter("@Id_Author", cmbLinkAuthor.SelectedValue));
+                new SQLiteParameter("@Id_Book", cmbLinkBook.SelectedValue),
+                new SQLiteParameter("@Id_Author", cmbLinkAuthor.SelectedValue));
             ReloadAll();
             ClearBookAuthorFields();
         }
@@ -783,8 +909,8 @@ namespace LibraryApp
         {
             if (!selectedLinkBookId.HasValue || !selectedLinkAuthorId.HasValue) return;
             Db.Execute(@"DELETE FROM BookAuthors WHERE Id_Book=@Id_Book AND Id_Author=@Id_Author",
-                new SqlParameter("@Id_Book", selectedLinkBookId.Value),
-                new SqlParameter("@Id_Author", selectedLinkAuthorId.Value));
+                new SQLiteParameter("@Id_Book", selectedLinkBookId.Value),
+                new SQLiteParameter("@Id_Author", selectedLinkAuthorId.Value));
             ReloadAll();
             ClearBookAuthorFields();
         }
@@ -801,10 +927,10 @@ namespace LibraryApp
             if (cmbIssueBook.SelectedValue == null || cmbIssueReader.SelectedValue == null) return;
             Db.Execute(@"INSERT INTO Issues (Id_Book, Id_Reader, IssueDate, DueDate)
                          VALUES (@Id_Book, @Id_Reader, @IssueDate, @DueDate)",
-                new SqlParameter("@Id_Book", cmbIssueBook.SelectedValue),
-                new SqlParameter("@Id_Reader", cmbIssueReader.SelectedValue),
-                new SqlParameter("@IssueDate", dtIssueDate.Value.Date),
-                new SqlParameter("@DueDate", dtDueDate.Value.Date));
+                new SQLiteParameter("@Id_Book", cmbIssueBook.SelectedValue),
+                new SQLiteParameter("@Id_Reader", cmbIssueReader.SelectedValue),
+                new SQLiteParameter("@IssueDate", dtIssueDate.Value.Date),
+                new SQLiteParameter("@DueDate", dtDueDate.Value.Date));
             ReloadAll();
             ClearIssueFields();
         }
@@ -814,11 +940,11 @@ namespace LibraryApp
             if (!selectedIssueId.HasValue) return;
             Db.Execute(@"UPDATE Issues SET Id_Book=@Id_Book, Id_Reader=@Id_Reader, IssueDate=@IssueDate, DueDate=@DueDate
                          WHERE Id_Issue=@Id_Issue",
-                new SqlParameter("@Id_Book", cmbIssueBook.SelectedValue),
-                new SqlParameter("@Id_Reader", cmbIssueReader.SelectedValue),
-                new SqlParameter("@IssueDate", dtIssueDate.Value.Date),
-                new SqlParameter("@DueDate", dtDueDate.Value.Date),
-                new SqlParameter("@Id_Issue", selectedIssueId.Value));
+                new SQLiteParameter("@Id_Book", cmbIssueBook.SelectedValue),
+                new SQLiteParameter("@Id_Reader", cmbIssueReader.SelectedValue),
+                new SQLiteParameter("@IssueDate", dtIssueDate.Value.Date),
+                new SQLiteParameter("@DueDate", dtDueDate.Value.Date),
+                new SQLiteParameter("@Id_Issue", selectedIssueId.Value));
             ReloadAll();
             ClearIssueFields();
         }
@@ -827,7 +953,7 @@ namespace LibraryApp
         {
             if (!selectedIssueId.HasValue) return;
             Db.Execute("DELETE FROM Issues WHERE Id_Issue=@Id_Issue",
-                new SqlParameter("@Id_Issue", selectedIssueId.Value));
+                new SQLiteParameter("@Id_Issue", selectedIssueId.Value));
             ReloadAll();
             ClearIssueFields();
         }
@@ -845,8 +971,8 @@ namespace LibraryApp
             if (cmbReturnIssue.SelectedValue == null) return;
             Db.Execute(@"INSERT INTO Returns (Id_Issue, ReturnDate)
                          VALUES (@Id_Issue, @ReturnDate)",
-                new SqlParameter("@Id_Issue", cmbReturnIssue.SelectedValue),
-                new SqlParameter("@ReturnDate", dtReturnDate.Value.Date));
+                new SQLiteParameter("@Id_Issue", cmbReturnIssue.SelectedValue),
+                new SQLiteParameter("@ReturnDate", dtReturnDate.Value.Date));
             ReloadAll();
             ClearReturnFields();
         }
@@ -856,9 +982,9 @@ namespace LibraryApp
             if (!selectedReturnId.HasValue) return;
             Db.Execute(@"UPDATE Returns SET Id_Issue=@Id_Issue, ReturnDate=@ReturnDate
                          WHERE Id_Return=@Id_Return",
-                new SqlParameter("@Id_Issue", cmbReturnIssue.SelectedValue),
-                new SqlParameter("@ReturnDate", dtReturnDate.Value.Date),
-                new SqlParameter("@Id_Return", selectedReturnId.Value));
+                new SQLiteParameter("@Id_Issue", cmbReturnIssue.SelectedValue),
+                new SQLiteParameter("@ReturnDate", dtReturnDate.Value.Date),
+                new SQLiteParameter("@Id_Return", selectedReturnId.Value));
             ReloadAll();
             ClearReturnFields();
         }
@@ -867,7 +993,7 @@ namespace LibraryApp
         {
             if (!selectedReturnId.HasValue) return;
             Db.Execute("DELETE FROM Returns WHERE Id_Return=@Id_Return",
-                new SqlParameter("@Id_Return", selectedReturnId.Value));
+                new SQLiteParameter("@Id_Return", selectedReturnId.Value));
             ReloadAll();
             ClearReturnFields();
         }
@@ -878,6 +1004,9 @@ namespace LibraryApp
             dtReturnDate.Value = DateTime.Now;
         }
 
-        private void SetStatus(string message) => statusLabel.Text = message;
+        private void SetStatus(string message)
+        {
+            statusLabel.Text = message;
+        }
     }
 }

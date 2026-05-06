@@ -2,8 +2,8 @@ namespace LibraryApp
 {
     internal sealed class ComboItem
     {
-        public int Id { get; }
-        public string Text { get; }
+        public int Id { get; private set; }
+        public string Text { get; private set; }
 
         public ComboItem(int id, string text)
         {
@@ -11,6 +11,9 @@ namespace LibraryApp
             Text = text;
         }
 
-        public override string ToString() => Text;
+        public override string ToString()
+        {
+            return Text;
+        }
     }
 }

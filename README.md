@@ -1,6 +1,6 @@
-# LibraryApp — дипломный проект
+# LibraryApp
 
-Проект WinForms на C# с базой данных SQL Server **LibraryFinal**.
+WinForms-приложение на C# для учета библиотеки. Проект использует локальную SQLite-базу `library.db` и не требует SQL Server.
 
 ## Что есть в проекте
 - книги
@@ -11,14 +11,14 @@
 - связь книг и авторов
 - выдачи
 - возвраты
-- добавление, редактирование, удаление, обновление
+- добавление, редактирование, удаление и обновление записей
 - поиск книг по названию
 
-## Как открыть
-1. Открой файл `LibraryApp.csproj` в Visual Studio 2022.
-2. Создай базу `LibraryFinal` через `LibraryFinal.sql` в SQL Server Management Studio.
-3. Если сервер у тебя не `localhost\SQLEXPRESS`, измени строку подключения в `App.config`.
-4. Запусти проект.
+## Как запустить
+1. Открой `LibraryApp.csproj` в Visual Studio 2022.
+2. Собери и запусти проект.
+3. При первом запуске приложение автоматически создаст `library.db` в `%LocalAppData%\LibraryApp`.
 
-## Строка подключения
-`Data Source=localhost\SQLEXPRESS;Initial Catalog=LibraryFinal;Integrated Security=True;`
+## Файлы базы
+- `library.db` создается автоматически при запуске в `%LocalAppData%\LibraryApp`.
+- `LibrarySqlite.sql` содержит SQLite-схему базы в явном виде.
