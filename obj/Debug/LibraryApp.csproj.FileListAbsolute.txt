@@ -1,0 +1,6 @@
+C:\Users\Mihail\Desktop\LibraryApp_LibraryFinal\bin\Debug\LibraryApp.exe
+C:\Users\Mihail\Desktop\LibraryApp_LibraryFinal\bin\Debug\LibraryApp.pdb
+C:\Users\Mihail\Desktop\LibraryApp_LibraryFinal\obj\Debug\LibraryApp.csproj.AssemblyReference.cache
+C:\Users\Mihail\Desktop\LibraryApp_LibraryFinal\obj\Debug\LibraryApp.csproj.CoreCompileInputs.cache
+C:\Users\Mihail\Desktop\LibraryApp_LibraryFinal\obj\Debug\LibraryApp.exe
+C:\Users\Mihail\Desktop\LibraryApp_LibraryFinal\obj\Debug\LibraryApp.pdb
